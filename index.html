@@ -406,6 +406,17 @@ if(orb==null){wy+=(want-wy)*(still?1:1-Math.pow(.84,dt));x=rx(wy);y=wy;go=Math.a
 else{let to=-.0062*dt;go=!paused;if(raw<RH-8){const q=Math.atan2(Math.sin(PI-orb),Math.cos(PI-orb));to=Math.sign(q)*Math.min(Math.abs(q),.07*dt);go=true;if(Math.abs(q)<.03||still||RH-raw>innerHeight){orb=null;wy=still?want:RH}}else if(paused)to=0;
 if(orb!=null){orb+=to;tf=Math.sin(orb)*to<0?1:to?-1:tf}const o=orb??PI;x=H.cx+Math.cos(o)*H.a;y=RH+Math.sin(o)*H.b;s=1+Math.sin(o)*(Math.sin(o)<0?.42:.12)}
 wx=x;if(go)moved=t;tk.style.zIndex=orb==null||Math.sin(orb)<0?3:5;tk.classList.toggle('shade',orb==null&&wy>A0&&wy<A1);tk.classList.toggle('walk',go||t-moved<120);tk.style.transform=`translate(${x}px,${y}px) scale(${s})`;tk.firstElementChild.style.transform=`scaleX(${tf})`};
+// ---- the address follows the walk: once you stop, it names the stop you're at, so a copied link opens there
+const spots=[...road.querySelectorAll('section[id],article[id]')],topOf=e=>e.getBoundingClientRect().top;let wt=0,hold=null;
+const spot=()=>{if(hold)return;let s=spots.find(e=>'#'+e.id==location.hash);
+if(!(s&&topOf(s)>-40&&topOf(s)<innerHeight*.45)){s=null;let y=-1e9;for(const e of spots){const v=topOf(e);if(v<=innerHeight*.3&&v>y+4){s=e;y=v}}}
+try{history.replaceState(s?{at:s.id,off:topOf(s)}:null,'',s?'#'+s.id:location.pathname+location.search)}catch{}};
+const settle=()=>{clearTimeout(wt);wt=setTimeout(spot,300)};addEventListener('scroll',settle,{passive:true});
+// arriving at a link, or coming back: stay on that spot while the lettering loads and the page changes length, until the visitor moves
+{const was=(performance.getEntriesByType('navigation')[0]||{}).type,st=was=='navigate'?null:history.state,el=st&&st.at?$(st.at):spots.find(e=>'#'+e.id==location.hash);
+if(el){const off=st&&st.at?st.off:8,ht=document.documentElement,put=()=>{if(hold){const d=topOf(el)-off;if(Math.abs(d)>1)scrollTo({top:scrollY+d,behavior:'instant'})}},ro=new ResizeObserver(put),ev=['wheel','touchstart','pointerdown','keydown'];
+const free=()=>{if(!hold)return;hold=null;ro.disconnect();ht.style.scrollBehavior='';for(const e of ev)removeEventListener(e,free);settle()};
+hold=el;ht.style.scrollBehavior='auto';put();ro.observe(document.body);addEventListener('load',put);if(document.fonts)document.fonts.ready.then(put);for(const e of ev)addEventListener(e,free,{passive:true});const end=()=>{put();setTimeout(()=>{put();free()},1200)};document.readyState=='complete'?end():addEventListener('load',end);setTimeout(free,6000)}}
 // ---- the event horizon: a dark ball, a road around it, and the films coming out
 const rnd=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5;return v-Math.floor(v)},stars=Array.from({length:150},(_,i)=>[rnd(i,1),rnd(i,2)*2*PI,rnd(i,3)]);let clk=41000,out=[],mx=-1,my=-1;
 const INK='#14121f',ell=(g,q,a0,a1,rev)=>g.ellipse(H.cx,H.cy,H.a+q,(H.a+q)*.36,0,a0,a1,rev);
